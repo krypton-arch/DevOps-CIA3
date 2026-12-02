@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: webapp-config
+  labels:
+    app: cia3-webapp
+data:
+  APP_NAME: "CIA3 Cloud Portal"
+  APP_ENV: "production"
+  WELCOME_MESSAGE: "Welcome to the Kubernetes-deployed Web Application!"
+  LOG_LEVEL: "info"
+  PORT: "8080"
+  CONFIG_FILE_PATH: "/etc/webapp-config/app.properties"
+  app.properties: |
+    feature.darkMode=true
+    feature.metrics=enabled
+    cache.ttlSeconds=300
+    region=ap-south-1

@@ -1,0 +1,28 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: webapp-heartbeat-cronjob
+  labels:
+    app: cia3-webapp
+    task: heartbeat
+spec:
+  schedule: "*/1 * * * *"
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: cia3-webapp
+            task: heartbeat
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: heartbeat-task
+              image: cia3-webapp:1.0
+              imagePullPolicy: IfNotPresent
+              command: ["node", "/app/tasks.js", "heartbeat"]
+              env:
+                - name: TARGET_URL
+                  value: "http://cia3-webapp-service/health"

@@ -1,0 +1,27 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: webapp-init-job
+  labels:
+    app: cia3-webapp
+    task: init
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: cia3-webapp
+        task: init
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: init-task
+          image: cia3-webapp:1.0
+          imagePullPolicy: IfNotPresent
+          command: ["node", "/app/tasks.js", "init"]
+          envFrom:
+            - configMapRef:
+                name: webapp-config
+          env:
+            - name: TARGET_URL
+              value: "http://cia3-webapp-service/health"

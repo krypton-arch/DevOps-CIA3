@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cia3-webapp
+  labels:
+    app: cia3-webapp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cia3-webapp
+  template:
+    metadata:
+      labels:
+        app: cia3-webapp
+    spec:
+      containers:
+        - name: cia3-webapp
+          image: cia3-webapp:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+              name: http
+          envFrom:
+            - configMapRef:
+                name: webapp-config
+            - secretRef:
+                name: webapp-secret
+          volumeMounts:
+            - name: config-volume
+              mountPath: /etc/webapp-config
+              readOnly: true
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+      volumes:
+        - name: config-volume
+          configMap:
+            name: webapp-config
+            items:
+              - key: app.properties
+                path: app.properties
